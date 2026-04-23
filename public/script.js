@@ -156,7 +156,7 @@ async function placeOrder() {
     const token = localStorage.getItem('token');
 
     try {
-        const res = await fetch('http://localhost:3000/api/orders/create', {
+        const res = await fetch('/api/orders/create', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
