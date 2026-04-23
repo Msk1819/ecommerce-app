@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AV Champs - Premium Tech Store</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- ANNOUNCEMENT BAR -->
+    <div class="announcement-bar">
+        <span>🚀 Free Shipping on Orders Over $50 | ⭐ 4.9/5 Rating | 🔄 30-Day Returns</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo" onclick="window.location.href='/'">
+                <i class="fas fa-crown"></i>
+                <span>AV Champs</span>
+            </div>
+
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search products...">
+            </div>
+
+            <div class="header-right">
+                <div class="header-item" id="accountBtn">
+                    <i class="fas fa-user"></i>
+                    <span id="accountText">Login</span>
+                </div>
+                <div class="header-divider"></div>
+                <div class="header-item" onclick="goToOrders()">
+                    <i class="fas fa-box"></i>
+                    <span>Orders</span>
+                </div>
+                <div class="header-divider"></div>
+                <div class="header-item cart-link" onclick="goToCart()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Cart</span>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CATEGORY NAV -->
+    <nav class="category-nav">
+        <div class="category-container">
+            <a href="#" class="category-link active" data-category="all">All Products</a>
+            <a href="#" class="category-link" data-category="Electronics">Electronics</a>
+            <a href="#" class="category-link" data-category="Accessories">Accessories</a>
+            <a href="#" class="category-link" data-category="Bags">Bags</a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-bg">
+            <div class="hero-shape-1"></div>
+            <div class="hero-shape-2"></div>
+        </div>
+        <div class="hero-container">
+            <div class="hero-left">
+                <h1>Premium Tech Products</h1>
+                <p>Discover amazing electronics and accessories at unbeatable prices. Premium quality, trusted by thousands.</p>
+                <div class="hero-buttons">
+                    <a href="/products.html" class="btn btn-primary">
+                        <i class="fas fa-shopping-bag"></i> Shop Now
+                    </a>
+                    <a href="#featured" class="btn btn-outline">
+                        <i class="fas fa-arrow-down"></i> Explore
+                    </a>
+                </div>
+            </div>
+            <div class="hero-right">
+                <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&h=500&fit=crop" alt="Premium Tech Products" class="hero-image">
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section class="features">
+        <div class="feature-box">
+            <i class="fas fa-shipping-fast"></i>
+            <h3>Free Shipping</h3>
+            <p>On all orders over $50</p>
+        </div>
+        <div class="feature-box">
+            <i class="fas fa-lock"></i>
+            <h3>Secure Payment</h3>
+            <p>100% encrypted checkout</p>
+        </div>
+        <div class="feature-box">
+            <i class="fas fa-undo"></i>
+            <h3>Easy Returns</h3>
+            <p>30-day return policy</p>
+        </div>
+        <div class="feature-box">
+            <i class="fas fa-headset"></i>
+            <h3>24/7 Support</h3>
+            <p>Customer service always ready</p>
+        </div>
+    </section>
+
+    <!-- FEATURED PRODUCTS -->
+    <section class="featured" id="featured">
+        <div class="section-header">
+            <div>
+                <h2>Featured Products</h2>
+                <p>Handpicked excellence just for you</p>
+            </div>
+            <a href="/products.html" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="products-grid" id="featuredGrid"></div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Ready to Explore Our Full Collection?</h2>
+            <p>Browse thousands of premium tech products with the best prices guaranteed</p>
+            <a href="/products.html" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-bags"></i> Shop All Products
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>About AV Champs</h4>
+                <p>Your trusted source for premium tech products and accessories.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/products.html">Products</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Info</h4>
+                <p>Email: support@avchamps.com</p>
+                <p>Phone: 1-800-CHAMPS-1</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AV Champs. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateHeader();
+            loadFeaturedProducts();
+            setupCategoryFilter();
+        });
+
+        function setupCategoryFilter() {
+            document.querySelectorAll('.category-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.querySelectorAll('.category-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                    const category = link.dataset.category;
+                    loadFeaturedProducts(category);
+                });
+            });
+        }
+
+        function loadFeaturedProducts(category = 'all') {
+            const products = getAllProducts();
+            const filtered = category === 'all' ? products.slice(0, 8) : products.filter(p => p.category === category).slice(0, 8);
+
+            const html = filtered.map((p, i) => `
+                <div class="product-card" style="animation: fadeInUp 0.6s ease-out ${i * 0.08}s both">
+                    <div class="product-image-container">
+                        <img src="${p.image}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/300?text=Product'">
+                        <div class="product-overlay">
+                            <button class="quick-view-btn" onclick="goToProduct(${p.id})">
+                                <i class="fas fa-eye"></i> Quick View
+                            </button>
+                        </div>
+                        <div class="discount-badge">-${Math.floor(Math.random() * 30) + 5}%</div>
+                    </div>
+                    <div class="product-info">
+                        <h3>${p.name}</h3>
+                        <div class="product-rating">
+                            <span class="stars">${'★'.repeat(Math.floor(p.rating))}${'☆'.repeat(5-Math.floor(p.rating))}</span>
+                            <span class="review-count">(${p.reviews})</span>
+                        </div>
+                        <p class="product-price">$${p.price.toFixed(2)}</p>
+                        <button class="btn btn-add-cart" onclick="addToCartFromHome(${p.id}, '${p.name.replace(/'/g, "\\'")}', ${p.price})">
+                            <i class="fas fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('featuredGrid').innerHTML = html;
+        }
+
+        function addToCartFromHome(productId, name, price) {
+            if (!isAuthenticated()) {
+                window.location.href = '/login.html';
+                return;
+            }
+            addToCart(productId, name, price);
+            showToast('✅ Added to cart!');
+        }
+
+        function goToProduct(id) {
+            window.location.href = `/product.html?id=${id}`;
+        }
+
+        function goToOrders() {
+            if (!isAuthenticated()) {
+                window.location.href = '/login.html';
+                return;
+            }
+            window.location.href = '/orders.html';
+        }
+    </script>
+</body>
+</html>

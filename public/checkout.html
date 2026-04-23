@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - AV Champs</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .checkout-page {
+            min-height: calc(100vh - 300px);
+            padding: 40px 20px;
+            background: #f5f7fa;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #0B5CFF 0%, #3A7BFF 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .page-header h1 {
+            font-size: 40px;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        .checkout-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 30px;
+        }
+        .checkout-form {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        .form-section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .form-section:last-child {
+            border-bottom: none;
+        }
+        .form-section h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-section h2 i {
+            color: #0B5CFF;
+            font-size: 22px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #0B5CFF;
+            box-shadow: 0 0 0 3px rgba(11, 92, 255, 0.15);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .order-review {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        .order-review h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .review-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .review-item:last-of-type {
+            border-bottom: none;
+        }
+        .review-item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #f5f7fa;
+        }
+        .review-item-details {
+            flex: 1;
+        }
+        .review-item-details h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #111827;
+            margin: 0 0 5px 0;
+        }
+        .review-item-details p {
+            font-size: 12px;
+            color: #666;
+            margin: 0;
+        }
+        .review-item-price {
+            font-weight: 700;
+            color: #0B5CFF;
+            font-size: 14px;
+        }
+        .review-summary {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+        }
+        .review-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #666;
+        }
+        .review-row.total {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0B5CFF;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .btn-place-order {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #0B5CFF, #3A7BFF);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-place-order:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(11, 92, 255, 0.3);
+        }
+        .success-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .success-modal.show {
+            display: flex;
+        }
+        .success-content {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+        .success-icon {
+            font-size: 80px;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        .success-content h2 {
+            font-size: 28px;
+            color: #111827;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        .success-content p {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .success-content .btn {
+            margin-top: 25px;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .error-message {
+            background: #ff4757;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .order-review {
+                position: static;
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ANNOUNCEMENT BAR -->
+    <div class="announcement-bar">
+        <span>🚀 Free Shipping on Orders Over $50 | ⭐ 4.9/5 Rating | 🔄 30-Day Returns</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo" onclick="window.location.href='/'">
+                <i class="fas fa-crown"></i>
+                <span>AV Champs</span>
+            </div>
+
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search products...">
+            </div>
+
+            <div class="header-right">
+                <div class="header-item" id="accountBtn">
+                    <i class="fas fa-user"></i>
+                    <span id="accountText">Login</span>
+                </div>
+                <div class="header-divider"></div>
+                <div class="header-item" onclick="goToOrders()">
+                    <i class="fas fa-box"></i>
+                    <span>Orders</span>
+                </div>
+                <div class="header-divider"></div>
+                <div class="header-item cart-link" onclick="goToCart()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Cart</span>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="page-header">
+        <h1>📦 Checkout</h1>
+    </section>
+
+    <section class="checkout-page">
+        <div class="checkout-container">
+            <div>
+                <div class="checkout-form">
+                    <div class="error-message" id="errorMessage"></div>
+
+                    <form id="checkoutForm" onsubmit="handleCheckout(event)">
+                        <div class="form-section">
+                            <h2><i class="fas fa-map-marker-alt"></i> Shipping Address</h2>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="firstName">First Name *</label>
+                                    <input type="text" id="firstName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="lastName">Last Name *</label>
+                                    <input type="text" id="lastName" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email Address *</label>
+                                <input type="email" id="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="address">Street Address *</label>
+                                <input type="text" id="address" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="city">City *</label>
+                                    <input type="text" id="city" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="state">State *</label>
+                                    <input type="text" id="state" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="zip">ZIP Code *</label>
+                                    <input type="text" id="zip" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="country">Country *</label>
+                                    <input type="text" id="country" value="United States" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h2><i class="fas fa-credit-card"></i> Payment Method</h2>
+                            <div class="form-group">
+                                <label for="cardName">Cardholder Name *</label>
+                                <input type="text" id="cardName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cardNumber">Card Number *</label>
+                                <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="expiry">Expiry Date *</label>
+                                    <input type="text" id="expiry" placeholder="MM/YY" maxlength="5" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cvv">CVV *</label>
+                                    <input type="text" id="cvv" placeholder="123" maxlength="3" required>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div>
+                <div class="order-review">
+                    <h2>Order Review</h2>
+                    <div id="reviewItems"></div>
+                    <div class="review-summary">
+                        <div class="review-row">
+                            <span>Subtotal:</span>
+                            <span id="reviewSubtotal">$0.00</span>
+                        </div>
+                        <div class="review-row">
+                            <span>Shipping:</span>
+                            <span>FREE</span>
+                        </div>
+                        <div class="review-row">
+                            <span>Tax (10%):</span>
+                            <span id="reviewTax">$0.00</span>
+                        </div>
+                        <div class="review-row total">
+                            <span>Total:</span>
+                            <span id="reviewTotal">$0.00</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-place-order" onclick="placeOrder()">
+                        <i class="fas fa-check-circle"></i> Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Order Placed Successfully!</h2>
+            <p id="orderNumber">Order #1001</p>
+            <p>Thank you for your purchase. You will receive an order confirmation email shortly.</p>
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-home"></i> Back to Home
+            </a>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About AV Champs</h4>
+                <p>Your trusted source for premium tech products and accessories.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/products.html">Products</a></li>
+                    <li><a href="/cart.html">Cart</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>Email: support@avchamps.com</p>
+                <p>Phone: 1-800-CHAMPS-1</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AV Champs. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/script.js"></script>
+    <script>
+        function loadCheckoutReview() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            if (cart.length === 0) {
+                window.location.href = '/cart.html';
+                return;
+            }
+
+            const reviewHtml = cart.map(item => `
+                <div class="review-item">
+                    <img src="${item.image}" alt="${item.name}" class="review-item-image">
+                    <div class="review-item-details">
+                        <h3>${item.name}</h3>
+                        <p>Qty: ${item.qty}</p>
+                    </div>
+                    <div class="review-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+                </div>
+            `).join('');
+            document.getElementById('reviewItems').innerHTML = reviewHtml;
+
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const tax = subtotal * 0.1;
+            const total = subtotal + tax;
+
+            document.getElementById('reviewSubtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('reviewTax').textContent = '$' + tax.toFixed(2);
+            document.getElementById('reviewTotal').textContent = '$' + total.toFixed(2);
+        }
+
+        function handleCheckout(event) {
+            event.preventDefault();
+        }
+
+        function placeOrder() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            const city = document.getElementById('city').value;
+            const state = document.getElementById('state').value;
+            const zip = document.getElementById('zip').value;
+
+            if (!firstName || !lastName || !email || !phone || !address || !city || !state || !zip) {
+                const errorDiv = document.getElementById('errorMessage');
+                errorDiv.textContent = 'Please fill in all required fields';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            fetch('/api/orders/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({
+                    firstName, lastName, email, phone, address, city, state, zip
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    const errorDiv = document.getElementById('errorMessage');
+                    errorDiv.textContent = data.error;
+                    errorDiv.style.display = 'block';
+                } else {
+                    document.getElementById('orderNumber').textContent = 'Order #' + data.order.id;
+                    document.getElementById('successModal').classList.add('show');
+                    localStorage.removeItem('cart');
+                    updateCartCount();
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 3000);
+                }
+            })
+            .catch(err => {
+                const errorDiv = document.getElementById('errorMessage');
+                errorDiv.textContent = 'Error placing order. Please try again.';
+                errorDiv.style.display = 'block';
+            });
+        }
+
+        function goToOrders() {
+            if (!isAuthenticated()) {
+                window.location.href = '/login.html';
+                return;
+            }
+            window.location.href = '/orders.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            try {
+                updateHeader();
+                updateCartCount();
+                loadCheckoutReview();
+            } catch (error) {
+                console.error('Error loading checkout:', error);
+            }
+        });
+    </script>
+</body>
+</html>

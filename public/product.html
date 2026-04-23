@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Product - AV Champs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .product-detail-section {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    .product-image-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-image-section img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    .product-info-section h1 {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 15px;
+      color: #111827;
+    }
+    .product-rating-detail {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .product-price-detail {
+      font-size: 28px;
+      font-weight: 700;
+      color: #0B5CFF;
+      margin-bottom: 20px;
+    }
+    .product-description {
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+    .product-actions {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    .qty-control {
+      display: flex;
+      align-items: center;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      width: fit-content;
+    }
+    .qty-control button {
+      background: none;
+      border: none;
+      padding: 10px 15px;
+      cursor: pointer;
+      color: #0B5CFF;
+      font-weight: 600;
+    }
+    .qty-control input {
+      width: 60px;
+      border: none;
+      text-align: center;
+      font-weight: 600;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #0B5CFF;
+      text-decoration: none;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    @media (max-width: 768px) {
+      .product-detail-section {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .product-info-section h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ANNOUNCEMENT BAR -->
+  <div class="announcement-bar">
+    <span>🚀 Free Shipping on Orders Over $50 | ⭐ 4.9/5 Rating | 🔄 30-Day Returns</span>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-container">
+      <div class="logo" onclick="window.location.href='/'">
+        <i class="fas fa-crown"></i>
+        <span>AV Champs</span>
+      </div>
+
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search products...">
+      </div>
+
+      <div class="header-right">
+        <div class="header-item" id="accountBtn">
+          <i class="fas fa-user"></i>
+          <span id="accountText">Login</span>
+        </div>
+        <div class="header-divider"></div>
+        <div class="header-item" onclick="goToOrders()">
+          <i class="fas fa-box"></i>
+          <span>Orders</span>
+        </div>
+        <div class="header-divider"></div>
+        <div class="header-item cart-link" onclick="goToCart()">
+          <i class="fas fa-shopping-cart"></i>
+          <span>Cart</span>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRODUCT DETAIL -->
+  <div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <a href="/products.html" class="back-link">
+      <i class="fas fa-arrow-left"></i> Back to Products
+    </a>
+
+    <div class="product-detail-section" id="productDetail">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>About AV Champs</h4>
+        <p>Your trusted source for premium tech products and accessories.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="/products.html">Products</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact Info</h4>
+        <p>Email: support@avchamps.com</p>
+        <p>Phone: 1-800-CHAMPS-1</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 AV Champs. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/script.js"></script>
+  <script>
+    let quantity = 1;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        updateHeader();
+        updateCartCount();
+        loadProductDetail();
+      } catch (error) {
+        console.error('Error loading product:', error);
+      }
+    });
+
+    function getProductIdFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return parseInt(params.get('id'));
+    }
+
+    function loadProductDetail() {
+      const productId = getProductIdFromUrl();
+      const product = getProductById(productId);
+
+      if (!product) {
+        document.getElementById('productDetail').innerHTML = '<p>Product not found</p>';
+        return;
+      }
+
+      const html = `
+        <div class="product-image-section">
+          <img src="${product.image}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/400?text=${product.name}'">
+        </div>
+        <div class="product-info-section">
+          <h1>${product.name}</h1>
+          <div class="product-rating-detail">
+            <span class="stars">${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5-Math.floor(product.rating))}</span>
+            <span>(${product.reviews} reviews)</span>
+          </div>
+          <div class="product-price-detail">$${product.price.toFixed(2)}</div>
+          <p class="product-description">${product.category} | Premium Quality | Ships within 2-3 business days</p>
+
+          <div class="product-actions">
+            <div class="qty-control">
+              <button onclick="decreaseQty()">−</button>
+              <input type="number" id="quantity" value="1" readonly>
+              <button onclick="increaseQty()">+</button>
+            </div>
+            <button class="btn btn-primary" onclick="addProductToCart(${product.id}, '${product.name.replace(/'/g, "\\'")}', ${product.price})">
+              <i class="fas fa-cart-plus"></i> Add to Cart
+            </button>
+          </div>
+
+          <div style="background: #f5f7fa; padding: 20px; border-radius: 8px;">
+            <h4 style="margin-bottom: 15px;">Product Features</h4>
+            <ul style="list-style: none; padding: 0;">
+              <li style="padding: 8px 0;"><i class="fas fa-check" style="color: #0B5CFF; margin-right: 10px;"></i> Free Shipping on Orders Over $50</li>
+              <li style="padding: 8px 0;"><i class="fas fa-check" style="color: #0B5CFF; margin-right: 10px;"></i> 100% Encrypted Checkout</li>
+              <li style="padding: 8px 0;"><i class="fas fa-check" style="color: #0B5CFF; margin-right: 10px;"></i> 30-Day Easy Returns</li>
+              <li style="padding: 8px 0;"><i class="fas fa-check" style="color: #0B5CFF; margin-right: 10px;"></i> 24/7 Customer Support</li>
+            </ul>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('productDetail').innerHTML = html;
+    }
+
+    function increaseQty() {
+      quantity++;
+      document.getElementById('quantity').value = quantity;
+    }
+
+    function decreaseQty() {
+      if (quantity > 1) {
+        quantity--;
+        document.getElementById('quantity').value = quantity;
+      }
+    }
+
+    function addProductToCart(productId, name, price) {
+      if (!isAuthenticated()) {
+        window.location.href = '/login.html';
+        return;
+      }
+      for (let i = 0; i < quantity; i++) {
+        addToCart(productId, name, price);
+      }
+      showToast('✅ Added to cart!');
+      quantity = 1;
+      document.getElementById('quantity').value = quantity;
+    }
+
+    function goToOrders() {
+      if (!isAuthenticated()) {
+        window.location.href = '/login.html';
+        return;
+      }
+      window.location.href = '/orders.html';
+    }
+  </script>
+</body>
+</html>

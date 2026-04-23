@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - AV Champs</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- ANNOUNCEMENT BAR -->
+    <div class="announcement-bar">
+        <span>🚀 Free Shipping on Orders Over $50 | ⭐ 4.9/5 Rating | 🔄 30-Day Returns</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo" onclick="window.location.href='/'">
+                <i class="fas fa-crown"></i>
+                <span>AV Champs</span>
+            </div>
+
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search products...">
+            </div>
+
+            <div class="header-right">
+                <div class="header-item" id="accountBtn">
+                    <i class="fas fa-user"></i>
+                    <span id="accountText">Login</span>
+                </div>
+                <div class="header-divider"></div>
+                <div class="header-item" onclick="goToOrders()">
+                    <i class="fas fa-box"></i>
+                    <span>Orders</span>
+                </div>
+                <div class="header-divider"></div>
+                <div class="header-item cart-link" onclick="goToCart()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Cart</span>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <h1>My Orders</h1>
+        <p>Track your orders and account activity</p>
+    </div>
+
+    <!-- ORDERS SECTION -->
+    <section class="orders-section">
+        <div id="ordersEmpty" class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h2>No orders yet</h2>
+            <p>Start shopping and your orders will appear here</p>
+            <a href="/products.html" class="btn btn-primary">
+                <i class="fas fa-shopping-bag"></i> Start Shopping
+            </a>
+        </div>
+
+        <div id="ordersList"></div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>About AV Champs</h4>
+                <p>Your trusted source for premium tech products and accessories.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/products.html">Products</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Info</h4>
+                <p>Email: support@avchamps.com</p>
+                <p>Phone: 1-800-CHAMPS-1</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AV Champs. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateHeader();
+            loadOrders();
+        });
+
+        async function loadOrders() {
+            if (!isAuthenticated()) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+
+            try {
+                const res = await fetch('http://localhost:3000/api/orders', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!res.ok) {
+                    showToast('❌ Failed to load orders');
+                    return;
+                }
+
+                const orders = await res.json();
+
+                if (orders.length === 0) {
+                    document.getElementById('ordersEmpty').style.display = 'flex';
+                    document.getElementById('ordersList').innerHTML = '';
+                    return;
+                }
+
+                document.getElementById('ordersEmpty').style.display = 'none';
+
+                const html = orders.map(order => `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div>
+                                <h3>Order #${order.id}</h3>
+                                <p class="order-date"><i class="fas fa-calendar"></i> ${new Date(order.date).toLocaleDateString()}</p>
+                            </div>
+                            <div class="order-status">
+                                <span class="status-badge status-${order.status.toLowerCase()}">
+                                    <i class="fas fa-check-circle"></i> ${order.status}
+                                </span>
+                                <p class="order-total">$${order.total.toFixed(2)}</p>
+                            </div>
+                        </div>
+
+                        <div class="order-items">
+                            ${order.items.map(item => `
+                                <div class="order-item">
+                                    <span class="item-name">${item.name}</span>
+                                    <span class="item-qty">x${item.qty}</span>
+                                    <span class="item-price">$${item.price.toFixed(2)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('ordersList').innerHTML = html;
+            } catch (error) {
+                showToast('❌ Connection error');
+            }
+        }
+
+        function goToOrders() {
+            if (!isAuthenticated()) {
+                window.location.href = '/login.html';
+                return;
+            }
+            window.location.href = '/orders.html';
+        }
+    </script>
+</body>
+</html>

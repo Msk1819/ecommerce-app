@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - AV Champs</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- ANNOUNCEMENT BAR -->
+    <div class="announcement-bar">
+        <span>🚀 Free Shipping on Orders Over $50 | ⭐ 4.9/5 Rating | 🔄 30-Day Returns</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo" onclick="window.location.href='/'">
+                <i class="fas fa-crown"></i>
+                <span>AV Champs</span>
+            </div>
+
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search products...">
+            </div>
+
+            <div class="header-right">
+                <div class="header-item" id="accountBtn">
+                    <i class="fas fa-user"></i>
+                    <span id="accountText">Login</span>
+                </div>
+                <div class="header-divider"></div>
+                <div class="header-item" onclick="goToOrders()">
+                    <i class="fas fa-box"></i>
+                    <span>Orders</span>
+                </div>
+                <div class="header-divider"></div>
+                <div class="header-item cart-link" onclick="goToCart()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Cart</span>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <h1>Shopping Cart</h1>
+        <p>Review and manage your items</p>
+    </div>
+
+    <!-- CART CONTENT -->
+    <section class="cart-section">
+        <div class="cart-items-container">
+            <div id="cartEmpty" class="empty-state">
+                <i class="fas fa-shopping-cart"></i>
+                <h2>Your cart is empty</h2>
+                <p>Add some amazing products to get started!</p>
+                <a href="/products.html" class="btn btn-primary">
+                    <i class="fas fa-shopping-bag"></i> Continue Shopping
+                </a>
+            </div>
+
+            <div id="cartItems"></div>
+        </div>
+
+        <!-- CART SUMMARY -->
+        <div class="cart-summary">
+            <h3>Order Summary</h3>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="subtotal">$0.00</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span id="shipping">$0.00</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Tax</span>
+                <span id="tax">$0.00</span>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row total">
+                <span>Total</span>
+                <span id="total">$0.00</span>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="goToCheckout()">
+                <i class="fas fa-lock"></i> Proceed to Checkout
+            </button>
+
+            <a href="/products.html" class="btn btn-outline btn-block">
+                <i class="fas fa-arrow-left"></i> Continue Shopping
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>About AV Champs</h4>
+                <p>Your trusted source for premium tech products and accessories.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/products.html">Products</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Info</h4>
+                <p>Email: support@avchamps.com</p>
+                <p>Phone: 1-800-CHAMPS-1</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AV Champs. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateHeader();
+            loadCart();
+        });
+
+        function loadCart() {
+            const cart = getCart();
+
+            if (cart.length === 0) {
+                document.getElementById('cartEmpty').style.display = 'flex';
+                document.getElementById('cartItems').innerHTML = '';
+                updateSummary([]);
+                return;
+            }
+
+            document.getElementById('cartEmpty').style.display = 'none';
+
+            const html = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-image">
+                        <img src="https://via.placeholder.com/100?text=${item.name}" alt="${item.name}">
+                    </div>
+                    <div class="cart-item-details">
+                        <h4>${item.name}</h4>
+                        <p class="cart-item-price">$${item.price.toFixed(2)}</p>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <button onclick="updateQuantity(${item.id}, ${item.qty - 1})">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" value="${item.qty}" readonly>
+                        <button onclick="updateQuantity(${item.id}, ${item.qty + 1})">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="cart-item-total">
+                        <p>$${(item.price * item.qty).toFixed(2)}</p>
+                    </div>
+                    <button class="cart-item-remove" onclick="removeFromCart(${item.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            document.getElementById('cartItems').innerHTML = html;
+            updateSummary(cart);
+        }
+
+        function removeFromCart(id) {
+            try {
+                let cart = getCart();
+                cart = cart.filter(item => item.id !== id);
+                saveCart(cart);
+                updateCartCount();
+                loadCart();
+            } catch (error) {
+                console.error('Error removing from cart:', error);
+                showToast('❌ Error removing item');
+            }
+        }
+
+        function updateQuantity(productId, newQty) {
+            try {
+                if (newQty <= 0) {
+                    removeFromCart(productId);
+                    return;
+                }
+                const cart = getCart();
+                const item = cart.find(i => i.id === productId);
+                if (item) {
+                    item.qty = newQty;
+                    saveCart(cart);
+                    updateCartCount();
+                    loadCart();
+                }
+            } catch (error) {
+                console.error('Error updating quantity:', error);
+                showToast('❌ Error updating quantity');
+            }
+        }
+
+        function updateSummary(cart) {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const shipping = subtotal > 50 ? 0 : 10;
+            const tax = subtotal * 0.1;
+            const total = subtotal + shipping + tax;
+
+            document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('shipping').textContent = shipping === 0 ? 'FREE' : '$' + shipping.toFixed(2);
+            document.getElementById('tax').textContent = '$' + tax.toFixed(2);
+            document.getElementById('total').textContent = '$' + total.toFixed(2);
+        }
+
+        function goToCheckout() {
+            const cart = getCart();
+            if (cart.length === 0) {
+                showToast('❌ Cart is empty');
+                return;
+            }
+            if (!isAuthenticated()) {
+                window.location.href = '/login.html';
+                return;
+            }
+            window.location.href = '/checkout.html';
+        }
+
+        function goToOrders() {
+            if (!isAuthenticated()) {
+                window.location.href = '/login.html';
+                return;
+            }
+            window.location.href = '/orders.html';
+        }
+    </script>
+</body>
+</html>
